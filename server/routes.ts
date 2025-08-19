@@ -92,6 +92,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get services for a specific expert
+  app.get("/api/experts/:id/services", async (req, res) => {
+    try {
+      const services = await storage.getServicesByExpertId(req.params.id);
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch services" });
+    }
+  });
+
+  // Get testimonials for a specific expert
+  app.get("/api/experts/:id/testimonials", async (req, res) => {
+    try {
+      const testimonials = await storage.getTestimonialsByExpertId(req.params.id);
+      res.json(testimonials);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch testimonials" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

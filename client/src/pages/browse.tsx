@@ -11,7 +11,7 @@ import ExpertCard from "@/components/expert-card";
 import type { Expert } from "@shared/schema";
 
 export default function Browse() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const searchParams = new URLSearchParams(location.split('?')[1] || '');
   const initialCategory = searchParams.get('category') || '';
   
@@ -93,8 +93,7 @@ export default function Browse() {
   };
 
   const handleViewProfile = (expertId: string) => {
-    // TODO: Navigate to expert profile page or show modal
-    console.log('View expert profile:', expertId);
+    setLocation(`/expert/${expertId}`);
   };
 
   if (isLoading) {

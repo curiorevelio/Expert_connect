@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Browse from "@/pages/browse";
+import ExpertProfile from "@/pages/expert-profile";
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
 
@@ -14,6 +15,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/browse" component={Browse} />
+      <Route path="/expert/:id" component={ExpertProfile} />
       <Route component={NotFound} />
     </Switch>
   );

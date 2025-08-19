@@ -1,4 +1,4 @@
-import { type Expert, type InsertExpert } from "@shared/schema";
+import { type Expert, type InsertExpert, type Service, type InsertService, type Testimonial, type InsertTestimonial } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -12,18 +12,32 @@ export interface IStorage {
   getExpertsByCategory(category: string): Promise<Expert[]>;
   searchExperts(query: string): Promise<Expert[]>;
   createExpert(expert: InsertExpert): Promise<Expert>;
+  
+  // Service methods
+  getServicesByExpertId(expertId: string): Promise<Service[]>;
+  createService(service: InsertService): Promise<Service>;
+  
+  // Testimonial methods
+  getTestimonialsByExpertId(expertId: string): Promise<Testimonial[]>;
+  createTestimonial(testimonial: InsertTestimonial): Promise<Testimonial>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, any>;
   private experts: Map<string, Expert>;
+  private services: Map<string, Service>;
+  private testimonials: Map<string, Testimonial>;
 
   constructor() {
     this.users = new Map();
     this.experts = new Map();
+    this.services = new Map();
+    this.testimonials = new Map();
     
     // Initialize with dummy data
     this.initializeDummyExperts();
+    this.initializeDummyServices();
+    this.initializeDummyTestimonials();
   }
 
   private initializeDummyExperts() {
@@ -125,6 +139,9 @@ export class MemStorage implements IStorage {
       const fullExpert: Expert = {
         ...expert,
         id,
+        location: expert.location || null,
+        verified: expert.verified || false,
+        reviewCount: expert.reviewCount || 0,
         createdAt: new Date()
       };
       this.experts.set(id, fullExpert);
@@ -177,10 +194,225 @@ export class MemStorage implements IStorage {
     const expert: Expert = {
       ...insertExpert,
       id,
+      location: insertExpert.location || null,
+      verified: insertExpert.verified || false,
+      reviewCount: insertExpert.reviewCount || 0,
       createdAt: new Date()
     };
     this.experts.set(id, expert);
     return expert;
+  }
+
+  // Service methods
+  async getServicesByExpertId(expertId: string): Promise<Service[]> {
+    return Array.from(this.services.values()).filter(
+      service => service.expertId === expertId
+    );
+  }
+
+  async createService(insertService: InsertService): Promise<Service> {
+    const id = randomUUID();
+    const service: Service = {
+      ...insertService,
+      id,
+      createdAt: new Date()
+    };
+    this.services.set(id, service);
+    return service;
+  }
+
+  // Testimonial methods
+  async getTestimonialsByExpertId(expertId: string): Promise<Testimonial[]> {
+    return Array.from(this.testimonials.values()).filter(
+      testimonial => testimonial.expertId === expertId
+    );
+  }
+
+  async createTestimonial(insertTestimonial: InsertTestimonial): Promise<Testimonial> {
+    const id = randomUUID();
+    const testimonial: Testimonial = {
+      ...insertTestimonial,
+      id,
+      clientTitle: insertTestimonial.clientTitle || null,
+      projectType: insertTestimonial.projectType || null,
+      createdAt: new Date()
+    };
+    this.testimonials.set(id, testimonial);
+    return testimonial;
+  }
+
+  private initializeDummyServices() {
+    const expertIds = Array.from(this.experts.keys());
+    
+    const dummyServices: InsertService[] = [
+      // Services for Michael Rodriguez (Business)
+      {
+        expertId: expertIds[0],
+        title: "Business Strategy Consultation",
+        description: "Comprehensive business strategy review and optimization plan tailored to your company's goals.",
+        price: "150.00",
+        duration: "1 hour",
+        category: "business"
+      },
+      {
+        expertId: expertIds[0],
+        title: "Operations Assessment",
+        description: "In-depth analysis of your current operations with actionable recommendations for improvement.",
+        price: "2500.00",
+        duration: "1 week",
+        category: "business"
+      },
+      {
+        expertId: expertIds[0],
+        title: "Growth Strategy Development",
+        description: "Complete growth strategy development including market analysis, expansion planning, and implementation roadmap.",
+        price: "5000.00",
+        duration: "2 weeks",
+        category: "business"
+      },
+      
+      // Services for Sarah Chen (Technology)
+      {
+        expertId: expertIds[1],
+        title: "Web Application Development",
+        description: "Full-stack web application development using React, Node.js, and modern technologies.",
+        price: "120.00",
+        duration: "1 hour",
+        category: "technology"
+      },
+      {
+        expertId: expertIds[1],
+        title: "Cloud Architecture Design",
+        description: "Design and implement scalable cloud infrastructure on AWS with security best practices.",
+        price: "3000.00",
+        duration: "1 week",
+        category: "technology"
+      },
+      {
+        expertId: expertIds[1],
+        title: "Code Review & Optimization",
+        description: "Comprehensive code review with performance optimization recommendations and implementation.",
+        price: "1200.00",
+        duration: "3 days",
+        category: "technology"
+      },
+      
+      // Services for David Thompson (Design)
+      {
+        expertId: expertIds[2],
+        title: "Brand Strategy Session",
+        description: "Strategic brand development session including positioning, messaging, and visual direction.",
+        price: "180.00",
+        duration: "1 hour",
+        category: "design"
+      },
+      {
+        expertId: expertIds[2],
+        title: "Complete Brand Identity",
+        description: "Full brand identity package including logo, guidelines, and marketing materials.",
+        price: "8000.00",
+        duration: "3 weeks",
+        category: "design"
+      },
+      {
+        expertId: expertIds[2],
+        title: "UI/UX Design Consultation",
+        description: "User experience review and interface design recommendations for digital products.",
+        price: "1800.00",
+        duration: "5 days",
+        category: "design"
+      }
+    ];
+
+    dummyServices.forEach(service => {
+      const id = randomUUID();
+      const fullService: Service = {
+        ...service,
+        id,
+        createdAt: new Date()
+      };
+      this.services.set(id, fullService);
+    });
+  }
+
+  private initializeDummyTestimonials() {
+    const expertIds = Array.from(this.experts.keys());
+    
+    const dummyTestimonials: InsertTestimonial[] = [
+      // Testimonials for Michael Rodriguez
+      {
+        expertId: expertIds[0],
+        clientName: "Jennifer Martinez",
+        clientTitle: "CEO, TechStart Inc.",
+        content: "Michael transformed our business strategy completely. His insights into market positioning and operational efficiency helped us increase revenue by 40% in just 6 months. Highly recommend his expertise.",
+        rating: "5.0",
+        projectType: "Business Strategy"
+      },
+      {
+        expertId: expertIds[0],
+        clientName: "David Lee",
+        clientTitle: "Founder, GrowthCorp",
+        content: "Working with Michael was a game-changer for our company. His strategic approach and deep understanding of business dynamics provided us with a clear roadmap for growth.",
+        rating: "4.8",
+        projectType: "Growth Strategy"
+      },
+      {
+        expertId: expertIds[0],
+        clientName: "Sarah Williams",
+        clientTitle: "COO, InnovateLab",
+        content: "Michael's operations assessment revealed inefficiencies we didn't even know existed. Implementation of his recommendations saved us $200K annually.",
+        rating: "5.0",
+        projectType: "Operations Assessment"
+      },
+      
+      // Testimonials for Sarah Chen
+      {
+        expertId: expertIds[1],
+        clientName: "Alex Thompson",
+        clientTitle: "CTO, StartupXYZ",
+        content: "Sarah's technical expertise is outstanding. She built our entire platform architecture on AWS and it's been running flawlessly for over a year. Her code quality is exceptional.",
+        rating: "4.9",
+        projectType: "Cloud Architecture"
+      },
+      {
+        expertId: expertIds[1],
+        clientName: "Maria Rodriguez",
+        clientTitle: "Product Manager, DevCorp",
+        content: "The web application Sarah developed for us exceeded all expectations. Fast, scalable, and beautiful. She's now our go-to developer for all major projects.",
+        rating: "4.8",
+        projectType: "Web Development"
+      },
+      
+      // Testimonials for David Thompson
+      {
+        expertId: expertIds[2],
+        clientName: "Emily Johnson",
+        clientTitle: "Marketing Director, BrandCo",
+        content: "David created a brand identity that perfectly captures our company's essence. The response from customers has been incredible - our brand recognition increased by 300%.",
+        rating: "5.0",
+        projectType: "Brand Identity"
+      },
+      {
+        expertId: expertIds[2],
+        clientName: "Michael Chen",
+        clientTitle: "Founder, CreativeLab",
+        content: "David's UI/UX consultation revolutionized our product design. User engagement went up 250% after implementing his recommendations. Brilliant creative mind.",
+        rating: "5.0",
+        projectType: "UI/UX Design"
+      }
+    ];
+
+    dummyTestimonials.forEach(testimonial => {
+      const id = randomUUID();
+      const fullTestimonial: Testimonial = {
+        ...testimonial,
+        id,
+        clientTitle: testimonial.clientTitle || null,
+        projectType: testimonial.projectType || null,
+        createdAt: new Date()
+      };
+      this.testimonials.set(id, fullTestimonial);
+    });
   }
 }
 
