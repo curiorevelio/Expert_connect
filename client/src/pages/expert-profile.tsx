@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import BookingDialog from "@/components/booking-dialog";
 import {
   Star,
   Shield,
@@ -18,6 +20,8 @@ import type { Expert, Service, Testimonial } from "@shared/schema";
 
 export default function ExpertProfile() {
   const { id } = useParams<{ id: string }>();
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [isBookingDialogOpen, setIsBookingDialogOpen] = useState(false);
 
   const { data: expert, isLoading: expertLoading } = useQuery<Expert>({
     queryKey: ["/api/experts", id],
@@ -105,6 +109,16 @@ export default function ExpertProfile() {
           </Badge>
         );
     }
+  };
+
+  const handleBookService = (service: Service) => {
+    setSelectedService(service);
+    setIsBookingDialogOpen(true);
+  };
+
+  const handleCloseBookingDialog = () => {
+    setIsBookingDialogOpen(false);
+    setSelectedService(null);
   };
 
   return (
@@ -275,7 +289,10 @@ export default function ExpertProfile() {
                               <div className="text-2xl font-bold text-white mb-2">
                                 ${service.price}
                               </div>
-                              <Button className="bg-blue-accent hover:bg-blue-600 text-white">
+                              <Button 
+                                onClick={() => handleBookService(service)}
+                                className="bg-blue-accent hover:bg-blue-600 text-white"
+                              >
                                 Book Service
                               </Button>
                             </div>
@@ -359,6 +376,16 @@ export default function ExpertProfile() {
             </Card>
           </div>
         </div>
+
+        {/* Booking Dialog */}
+        {selectedService && expert && (
+          <BookingDialog
+            isOpen={isBookingDialogOpen}
+            onClose={handleCloseBookingDialog}
+            service={selectedService}
+            expert={expert}
+          />
+        )}
       </div>
     </div>
   );
