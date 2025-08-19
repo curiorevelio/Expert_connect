@@ -16,8 +16,8 @@ export default function Browse() {
   const initialCategory = searchParams.get('category') || '';
   
   const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState(initialCategory);
-  const [priceFilter, setPriceFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState(initialCategory && initialCategory !== '' ? initialCategory : "all");
+  const [priceFilter, setPriceFilter] = useState("all");
   const [sortBy, setSortBy] = useState("relevance");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
@@ -41,12 +41,12 @@ export default function Browse() {
     }
 
     // Category filter
-    if (categoryFilter) {
+    if (categoryFilter && categoryFilter !== 'all') {
       filtered = filtered.filter(expert => expert.category === categoryFilter);
     }
 
     // Price range filter
-    if (priceFilter) {
+    if (priceFilter && priceFilter !== 'all') {
       const [min, max] = priceFilter.split('-').map(p => p === '+' ? Infinity : parseInt(p));
       filtered = filtered.filter(expert => {
         const rate = parseFloat(expert.hourlyRate);
@@ -140,7 +140,7 @@ export default function Browse() {
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent className="bg-dark-secondary border-gray-600">
-                  <SelectItem value="">All Categories</SelectItem>
+                  <SelectItem value="all">All Categories</SelectItem>
                   <SelectItem value="business">Business Consulting</SelectItem>
                   <SelectItem value="technology">Technology</SelectItem>
                   <SelectItem value="design">Design & Creative</SelectItem>
@@ -157,7 +157,7 @@ export default function Browse() {
                   <SelectValue placeholder="Any Price" />
                 </SelectTrigger>
                 <SelectContent className="bg-dark-secondary border-gray-600">
-                  <SelectItem value="">Any Price</SelectItem>
+                  <SelectItem value="all">Any Price</SelectItem>
                   <SelectItem value="0-50">$0 - $50/hr</SelectItem>
                   <SelectItem value="50-100">$50 - $100/hr</SelectItem>
                   <SelectItem value="100-200">$100 - $200/hr</SelectItem>
